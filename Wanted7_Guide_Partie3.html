@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wanted7 - Partie 3 : Finalisation & Déploiement</title>
+    <style>
+        :root {
+            --matrix-green: #00ff00;
+            --matrix-dark: #000000;
+            --bg-color: var(--matrix-dark);
+            --text-color: var(--matrix-green);
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0; padding: 0; line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+        header {
+            text-align: center;
+            padding: 50px 20px;
+            border-bottom: 2px solid var(--matrix-green);
+            background: linear-gradient(to bottom, #001100, #000000);
+        }
+        h1 { font-size: 2rem; text-shadow: 0 0 10px var(--matrix-green); margin: 0; text-transform: uppercase; }
+        .container { max-width: 1100px; margin: auto; padding: 20px; }
+        section { margin-bottom: 50px; border: 1px solid var(--matrix-green); padding: 20px; border-radius: 8px; background: rgba(0, 20, 0, 0.9); }
+        h2 { border-bottom: 1px solid var(--matrix-green); padding-bottom: 10px; color: var(--matrix-green); text-transform: uppercase; }
+        .file-path { font-weight: bold; color: #fff; background: #004400; padding: 5px 10px; display: inline-block; margin: 10px 0; border-radius: 4px; border: 1px solid var(--matrix-green); }
+        pre { background: #001100; border: 1px dashed var(--matrix-green); padding: 15px; overflow-x: auto; color: #b3ffb3; position: relative; font-size: 0.85rem; max-height: 600px; }
+        .copy-btn { position: absolute; top: 10px; right: 10px; background: var(--matrix-green); color: black; border: none; padding: 5px 15px; cursor: pointer; font-weight: bold; border-radius: 4px; z-index: 10; }
+        .copy-btn:hover { background: #fff; }
+        .nav-pages { position: sticky; top: 0; background: #002200; padding: 15px; z-index: 1000; text-align: center; border-bottom: 2px solid var(--matrix-green); }
+        .nav-pages a { color: var(--matrix-green); margin: 0 15px; text-decoration: none; font-weight: bold; font-size: 1rem; border: 1px solid var(--matrix-green); padding: 5px 10px; border-radius: 4px; }
+        .nav-pages a:hover { background: var(--matrix-green); color: black; }
+        .nav-pages a.active { background: var(--matrix-green); color: black; }
+        .footer-note { text-align: center; margin-top: 50px; font-weight: bold; color: #ffff00; }
+    </style>
+</head>
+<body>
+
+<div class="nav-pages">
+    <a href="Wanted7_Guide_Partie1.html">PARTIE 1</a>
+    <a href="Wanted7_Guide_Partie2.html">PARTIE 2</a>
+    <a href="Wanted7_Guide_Partie3.html" class="active">PARTIE 3</a>
+</div>
+
+<header>
+    <h1>Wanted7 : Le Maillage Final (Partie 3)</h1>
+    <p>Implémentation des Activités et Déploiement Final</p>
+</header>
+
+<div class="container">
+
+    <section id="main">
+        <h2>1. GESTION DE LA LISTE PRINCIPALE</h2>
+        <div class="file-path">MainActivity.kt</div>
+        <pre><button class="copy-btn" onclick="copyCode(this)">COPIER</button>
+package com.example.matrixwanted
+import android.os.Bundle
+import android.widget.EditText
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.example.matrixwanted.databinding.ActivityMainBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+
+class MainActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var viewModel: PersonViewModel
+    private lateinit var adapter: PersonAdapter
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        viewModel = ViewModelProvider(this)[PersonViewModel::class.java]
+        adapter = PersonAdapter(
+            onDeleteClick = { p -> viewModel.delete(p) },
+            onItemClick = { p -> startActivity(DetailActivity.newIntent(this, p.id)) }
+        )
+        binding.recyclerView.layoutManager = LinearLayoutManager(this)
+        binding.recyclerView.adapter = adapter
+        viewModel.personList.observe(this) { list -> adapter.submitList(list) }
+
+        val touchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0) {
+            override fun onMove(rv: RecyclerView, vh: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean {
+                viewModel.movePerson(vh.adapterPosition, target.adapterPosition)
+                return true
+            }
+            override fun onSwiped(vh: RecyclerView.ViewHolder, direction: Int) {}
+        })
+        touchHelper.attachToRecyclerView(binding.recyclerView)
+
+        binding.fabAdd.setOnClickListener { showAddDialog() }
+        binding.btnSort.setOnClickListener { viewModel.sortAlphabetically() }
+        binding.btnTheme.setOnClickListener { toggleTheme() }
+        binding.btnJC.setOnClickListener { viewModel.registerJCClick() }
+    }
+
+    private fun showAddDialog() {
+        val input = EditText(this)
+        MaterialAlertDialogBuilder(this).setTitle("Ajouter une cible").setView(input)
+            .setPositiveButton("Ajouter") { _, _ ->
+                val name = input.text.toString().ifEmpty { "Inconnu" }
+                viewModel.insert(Person(name = name, description = "Générée par la Matrice...", agency = "FBI/CIA"))
+            }.show()
+    }
+
+    private fun toggleTheme() {
+        val mode = if (AppCompatDelegate.getDefaultNightMode() == AppCompatDelegate.MODE_NIGHT_YES)
+            AppCompatDelegate.MODE_NIGHT_NO else AppCompatDelegate.MODE_NIGHT_YES
+        AppCompatDelegate.setDefaultNightMode(mode)
+    }
+}</pre>
+    </section>
+
+    <section id="utils">
+        <h2>2. UTILITAIRES DE SAUVEGARDE</h2>
+        <div class="file-path">PhotoSaver.kt</div>
+        <pre><button class="copy-btn" onclick="copyCode(this)">COPIER</button>
+package com.example.matrixwanted
+import android.content.Context
+import android.os.Environment
+import java.io.File
+
+object PhotoSaver {
+    fun getNextFileName(context: Context): String {
+        val wantedDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "wanteds")
+        if (!wantedDir.exists()) wantedDir.mkdirs()
+        var index = 1
+        while (File(wantedDir, "murder$index.png").exists()) index++
+        return File(wantedDir, "murder$index.png").absolutePath
+    }
+}</pre>
+    </section>
+
+    <div class="footer-note">
+        FÉLICITATIONS ! VOTRE MATRICE EST OPÉRATIONNELLE. 🐤🐤🐤
+    </div>
+
+</div>
+
+<script>
+    function copyCode(btn) {
+        const pre = btn.parentElement;
+        const code = pre.innerText.replace('COPIER', '').trim();
+        navigator.clipboard.writeText(code).then(() => {
+            btn.innerText = 'COPIÉ !';
+            setTimeout(() => btn.innerText = 'COPIER', 2000);
+        });
+    }
+</script>
+</body>
+</html>

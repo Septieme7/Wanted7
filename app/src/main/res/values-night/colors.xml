@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_color">#000000</color>
+    <color name="logo_tint">#00FF00</color>
+
+    <!-- Material 3 mappings to Matrix colors - Dark Mode -->
+    <color name="colorPrimary">#00FF00</color>
+    <color name="colorOnPrimary">#000000</color>
+    <color name="colorPrimaryContainer">#001100</color>
+    <color name="colorOnPrimaryContainer">#00FF00</color>
+
+    <color name="colorSecondary">#00FF00</color>
+    <color name="colorOnSecondary">#000000</color>
+
+    <color name="colorSurface">#000000</color>
+    <color name="colorOnSurface">#00FF00</color>
+</resources>

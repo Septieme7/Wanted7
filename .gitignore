@@ -1,0 +1,35 @@
+gitignore
+# --- Fichiers de build ---
+.gradle/
+build/
+/*/build/
+*.iml
+.externalNativeBuild.cxx
+local.properties
+
+# --- Android Studio ---
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+.idea/tasks.xml
+.idea/gradle.xml
+.idea/dictionaries
+.navigation/
+captures/
+
+# --- Système & Divers ---
+.DS_Store
+Thumbs.db
+*.log
+*.bak
+*.swp
+
+# --- Sécurité (Keystores) ---
+*.jks
+*.keystore
+
+# --- Crash logs ---
+hs_err_pid*
