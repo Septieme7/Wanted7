@@ -33,3 +33,15 @@ Thumbs.db
 
 # --- Crash logs ---
 hs_err_pid*
+
+# --Dossiers--
+.idea/assetWizardSettings
+.idea/caches/
+.idea/dictionaries
+.idea/gradle
+.idea/libraries/
+.idea/modules
+.idea/navEditor
+.idea/tasks
+.idea/workspace
+.idea/
