@@ -106,3 +106,8 @@ implementation("androidx.room:room-ktx:2.6.1")         // Pour la base de donné
 
 ---
 *Développé avec Mamour & passion un peu l'IA aussi, un peu pas beaucoup, a peine, léger, un soupçon, non merci, tout a la main "celles du voisin" - Dossiers Classifiés sous haute teneur en chocolat v7.0*🐤...
+
+![Screenshot 1 Wanted7](screenshots/PicScreen1.png)
+![Screenshot 2 Wanted7](screenshots/PicScreen2.png)	
+![Screenshot 3 Wanted7](screenshots/PicScreen3.png)
+![Screenshot 3 Wanted7](screenshots/PicScreen4.png)
